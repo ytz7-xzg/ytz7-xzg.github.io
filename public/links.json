@@ -1,0 +1,16 @@
+{
+  "friends": [
+    {
+      "id_name": "friends",
+      "desc": "友链",
+      "link_list": [
+        {
+          "name": "EH's Blog",
+          "link": "https://ehnotgod.github.io",
+          "avatar": "https://ehnotgod.github.io/avatar/avatar.png",
+          "intro": "EH is not god, but EH"
+        }
+      ]
+    }
+  ]
+}

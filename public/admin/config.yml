@@ -1,8 +1,9 @@
 # 博客后台配置（Sveltia CMS）
-# 访问地址：https://ytz7-xzg.github.io/blog/admin/
+# 访问地址：https://ytz7-xzg.github.io/admin/
+# 登录：点「Sign In with Token」，粘贴 GitHub 个人访问令牌（Contents: Read and write）
 backend:
   name: github
-  repo: ytz7-xzg/blog
+  repo: ytz7-xzg/ytz7-xzg.github.io
   branch: main
   commit_messages:
     create: '新文章：{{slug}}'
@@ -11,44 +12,53 @@ backend:
     uploadMedia: '上传图片：{{path}}'
     deleteMedia: '删除图片：{{path}}'
 
-# 后台界面语言
 locale: zh_Hans
+site_url: https://ytz7-xzg.github.io/
+display_url: https://ytz7-xzg.github.io/
 
-site_url: https://ytz7-xzg.github.io/blog/
-display_url: https://ytz7-xzg.github.io/blog/
-
-# 上传的图片存到 public/images，文章里引用为 /blog/images/xxx.png
+# 全站公共图片（一般用不到，文章图片会跟文章放一起）
 media_folder: public/images
-public_folder: /blog/images
+public_folder: /images
 
 collections:
-  - name: blog
+  - name: blogs
     label: 博客文章
     label_singular: 文章
-    folder: src/content/blog
+    # 每篇文章是一个文件夹：src/content/blogs/<文件夹名>/index.md
+    folder: src/content/blogs
+    path: '{{slug}}/index'
     extension: md
     format: frontmatter
     create: true
     delete: true
-    # 新文章文件名：日期-标题，例如 2026-12-14-今天.md
-    slug: '{{year}}-{{month}}-{{day}}-{{title}}'
-    summary: '{{date}} · {{title}}'
-    sortable_fields: [date, title]
-    preview_path: 'blog/{{slug}}/'
+    # 文章里上传的图片放在文章自己的 images/ 目录，正文用相对路径 images/xxx.png
+    media_folder: images
+    public_folder: images
+    # 文件夹名（也是网址）：默认用标题
+    slug: '{{title}}'
+    summary: '{{publishDate}} · {{title}}'
+    sortable_fields: [publishDate, title]
+    preview_path: 'zh/blog/{{slug}}'
     fields:
-      - { label: 标题, name: title, widget: string }
-      - label: 日期
-        name: date
+      - { label: 标题, name: title, widget: string, hint: '最多 60 个字' }
+      - label: 发布日期
+        name: publishDate
         widget: datetime
         time_format: false
         date_format: YYYY-MM-DD
         format: YYYY-MM-DD
+      - { label: 简介, name: description, widget: string, hint: '一句话简介，列表页显示（必填，最多 160 字）' }
       - label: 分类
         name: category
         widget: select
-        options: [生活, 学习, 项目, 比赛, 随手记]
-        default: 生活
+        default: daily-life
+        options:
+          - { label: 生活, value: daily-life }
+          - { label: 学习, value: study }
+          - { label: 项目, value: project }
+          - { label: 比赛, value: contest }
+          - { label: 随手记, value: notes }
       - { label: 标签, name: tags, widget: list, required: false, default: [] }
-      - { label: 简介, name: description, widget: string, required: false }
+      - { label: 语言, name: language, widget: hidden, default: zh }
       - { label: 草稿（勾选后不发布）, name: draft, widget: boolean, required: false, default: false }
       - { label: 正文, name: body, widget: markdown }

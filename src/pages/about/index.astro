@@ -1,0 +1,32 @@
+---
+import PageLayout from '@/layouts/CommonPage.astro'
+import { Comment } from '@/components/advanced'
+
+const headings = [
+  { depth: 2, slug: 'copyright', text: 'Copyright' },
+  { depth: 2, slug: 'theme', text: 'Theme' }
+]
+---
+
+<PageLayout title='About' {headings} info='/en/about'>
+  {/* Write your self-introduction here */}
+  <p>
+    Hi, I'm ytz7, a college student. This blog keeps my daily life, study notes, projects and
+    contest write-ups.
+  </p>
+
+  <h2 id='copyright'>Copyright<a class='anchor' href='#copyright'>#</a></h2>
+  <p>
+    All original content on this site, unless otherwise noted, is licensed under <a
+      href='https://creativecommons.org/licenses/by-nc-sa/4.0/'>CC BY-NC-SA 4.0</a
+    >.
+  </p>
+
+  <h2 id='theme'>Theme<a class='anchor' href='#theme'>#</a></h2>
+  <p>
+    Built on <a href='https://github.com/Axi404/Axi-Theme'>Axi-Theme</a> (Apache 2.0), with the
+    site structure adapted from <a href='https://github.com/EHnotGod/ehnotgod.github.io'>EH's Blog</a>.
+  </p>
+
+  <Comment slot='bottom' />
+</PageLayout>

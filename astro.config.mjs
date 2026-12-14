@@ -1,31 +1,123 @@
-import { defineConfig } from 'astro/config';
-import { unified } from '@astrojs/markdown-remark';
-import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
+// @ts-check
 
-// 站点地址（仓库 ytz7-xzg/blog，项目主页）
-const SITE_URL = 'https://ytz7-xzg.github.io';
-// 部署子路径：项目主页仓库名为 blog，所以是 /blog/
-// 如果以后改用 ytz7-xzg.github.io 用户主页仓库，把这里改成 '/' 即可
-const BASE = '/blog/';
+import { rehypeHeadingIds } from '@astrojs/markdown-remark'
+// Integrations
+import AstroAxiIntegration from './src/axi-integration.ts'
+import { defineConfig } from 'astro/config'
+// Rehype & remark packages
+import rehypeKatex from 'rehype-katex'
+import remarkMath from 'remark-math'
+import remarkGfm from 'remark-gfm'
 
+// Others
+// import { visualizer } from 'rollup-plugin-visualizer'
+
+// Local rehype & remark plugins
+import rehypeAutolinkHeadings from './src/plugins/rehype-auto-link-headings.ts'
+// Shiki
+import {
+  addCopyButton,
+  addLanguage,
+  addTitle,
+  transformerNotationDiff,
+  transformerNotationHighlight,
+  updateStyle
+} from './src/plugins/shiki-transformers.ts'
+import config from './src/site.config.ts'
+
+const platform = process.env.DEPLOYMENT_PLATFORM || 'github'
+const isCloudflare = platform === 'cloudflare'
+const isGithubPages = platform === 'github'
+
+// https://astro.build/config
 export default defineConfig({
-  site: SITE_URL,
-  base: BASE,
-  // 统一在链接末尾加斜杠，避免 GitHub Pages 上的跳转问题
-  trailingSlash: 'always',
+  // Top-Level Options
+  site: isGithubPages ? `https://${config.personal?.domains?.githubPages || 'example.github.io'}/` : (isCloudflare ? `https://${config.personal?.domains?.cloudflare || 'example.pages.dev'}/` : `https://${config.personal?.domains?.main || 'example.com'}/`),
+  // base: '/docs',
+  trailingSlash: 'never',
+
+  redirects: {},
+
+  // Internationalization
+  i18n: {
+    locales: ['en', 'zh'],
+    defaultLocale: 'en',
+    routing: {
+      prefixDefaultLocale: false
+    }
+  },
+
+  // GitHub Pages: pure static output, no adapter needed
+  output: 'static',
+
+  image: {
+    service: {
+      entrypoint: 'astro/assets/services/sharp'
+    }
+  },
+
+  integrations: [
+    // astro-axi will automatically add sitemap, mdx & tailwind
+    // sitemap(),
+    // mdx(),
+    // tailwind({ applyBaseStyles: false }),
+    AstroAxiIntegration(config),
+    // (await import('@playform/compress')).default({
+    //   SVG: false,
+    //   Exclude: ['index.*.js']
+    // }),
+
+  ],
+  // root: './my-project-directory',
+
+  // Prefetch Options
+  prefetch: true,
+  // Server Options
+  server: {
+    host: true
+  },
+  // Markdown Options
   markdown: {
-    // 使用 unified 处理器（保留 remark/rehype 插件生态，支持 LaTeX 数学公式）
-    processor: unified({
-      remarkPlugins: [remarkMath],
-      rehypePlugins: [rehypeKatex],
-    }),
+    remarkPlugins: [remarkMath, remarkGfm],
+    rehypePlugins: [
+      rehypeHeadingIds,
+      [rehypeKatex, {}],
+      [
+        rehypeAutolinkHeadings,
+        {
+          behavior: 'append',
+          properties: { className: ['anchor'] },
+          content: { type: 'text', value: '#' }
+        }
+      ]
+    ],
+    remarkRehype: {
+      footnoteLabel: '脚注',
+      footnoteBackLabel: '返回内容',
+      footnoteBackContent: '↑'
+    },
+    // https://docs.astro.build/en/guides/syntax-highlighting/
     shikiConfig: {
-      // 代码高亮随明暗主题自动切换
       themes: {
         light: 'github-light',
-        dark: 'github-dark',
+        dark: 'github-dark'
       },
-    },
+      transformers: [
+        transformerNotationDiff(),
+        transformerNotationHighlight(),
+        updateStyle(),
+        addTitle(),
+        addLanguage(),
+        addCopyButton(2000)
+      ]
+    }
   },
-});
+  vite: {
+    // plugins: [
+    //   visualizer({
+    //     emitFile: true,
+    //     filename: 'stats.html'
+    //   })
+    // ]
+  }
+})
