@@ -10,7 +10,10 @@ const blog = defineCollection({
     // 简短描述（列表页显示）
     description: z.string().optional(),
     // 发布日期，格式 'YYYY-MM-DD'（用字符串，避免时区问题）
-    date: z.string(),
+    // 兼容不带引号的日期（在线编辑器可能写成 date: 2026-10-01，YAML 会解析成 Date）
+    date: z
+      .union([z.string(), z.date()])
+      .transform((d) => (typeof d === 'string' ? d : d.toISOString().slice(0, 10))),
     // 分类：生活 / 学习 / 项目 / 比赛 / 随手记
     category: z.string().default('生活'),
     // 标签

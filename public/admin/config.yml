@@ -1,0 +1,54 @@
+# 博客后台配置（Sveltia CMS）
+# 访问地址：https://ytz7-xzg.github.io/blog/admin/
+backend:
+  name: github
+  repo: ytz7-xzg/blog
+  branch: main
+  commit_messages:
+    create: '新文章：{{slug}}'
+    update: '更新：{{slug}}'
+    delete: '删除：{{slug}}'
+    uploadMedia: '上传图片：{{path}}'
+    deleteMedia: '删除图片：{{path}}'
+
+# 后台界面语言
+locale: zh_Hans
+
+site_url: https://ytz7-xzg.github.io/blog/
+display_url: https://ytz7-xzg.github.io/blog/
+
+# 上传的图片存到 public/images，文章里引用为 /blog/images/xxx.png
+media_folder: public/images
+public_folder: /blog/images
+
+collections:
+  - name: blog
+    label: 博客文章
+    label_singular: 文章
+    folder: src/content/blog
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    # 新文章文件名：日期-标题，例如 2026-12-14-今天.md
+    slug: '{{year}}-{{month}}-{{day}}-{{title}}'
+    summary: '{{date}} · {{title}}'
+    sortable_fields: [date, title]
+    preview_path: 'blog/{{slug}}/'
+    fields:
+      - { label: 标题, name: title, widget: string }
+      - label: 日期
+        name: date
+        widget: datetime
+        time_format: false
+        date_format: YYYY-MM-DD
+        format: YYYY-MM-DD
+      - label: 分类
+        name: category
+        widget: select
+        options: [生活, 学习, 项目, 比赛, 随手记]
+        default: 生活
+      - { label: 标签, name: tags, widget: list, required: false, default: [] }
+      - { label: 简介, name: description, widget: string, required: false }
+      - { label: 草稿（勾选后不发布）, name: draft, widget: boolean, required: false, default: false }
+      - { label: 正文, name: body, widget: markdown }

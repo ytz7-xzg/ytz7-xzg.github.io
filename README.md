@@ -7,6 +7,17 @@
 - 支持：文章目录、代码高亮、图片、LaTeX 数学公式、中文内容、按时间排序
 - 明暗主题切换，PC / 手机自适应
 
+## 〇、在网页上直接写博客（推荐）
+
+打开 **https://ytz7-xzg.github.io/blog/admin/** ，点「使用令牌登录 / Sign In with Token」，粘贴 GitHub 个人访问令牌即可。
+写完点保存，会自动提交到仓库并在 1~2 分钟后自动部署上线。手机上也能用。
+
+令牌获取：GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token，
+Repository access 选 `Only select repositories` → `ytz7-xzg/blog`，Permissions 里把 **Contents** 设成 `Read and write`。
+令牌只保存在你自己的浏览器里，不要发给别人。
+
+后台配置在 `public/admin/config.yml`。
+
 ## 一、本地运行
 
 ```bash
